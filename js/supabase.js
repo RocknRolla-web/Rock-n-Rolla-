@@ -17,8 +17,17 @@ console.log("ЗАГРУЖЕН НОВЫЙ SUPABASE.JS");
     console.log("Supabase подключён:", !!window.supabaseClient);
 })();
 
-const bugReportScript = document.createElement("script");
-bugReportScript.src = "js/bug-report.js?v=2";
-bugReportScript.async = true;
-document.head.appendChild(bugReportScript);
+// Загружаем форму ошибок только на главной странице
+const currentPath = window.location.pathname;
 
+const isMainPage =
+    currentPath.endsWith("/index.html") ||
+    currentPath.endsWith("/Rock-n-Rolla/") ||
+    currentPath === "/";
+
+if (isMainPage) {
+    const bugReportScript = document.createElement("script");
+    bugReportScript.src = "js/bug-report.js?v=3";
+    bugReportScript.async = true;
+    document.head.appendChild(bugReportScript);
+}

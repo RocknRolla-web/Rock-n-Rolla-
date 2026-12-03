@@ -1,0 +1,28 @@
+/* Rock'n'Rolla player account */
+.account-page{min-height:100vh;padding:105px 20px 60px;background:radial-gradient(ellipse at 50% 0,rgba(255,138,0,.10),transparent 55%)}
+.account-wrap{width:min(980px,100%);margin:0 auto}
+.account-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.account-top a{color:var(--amber);text-decoration:none}
+.account-panel{background:rgba(15,15,15,.96);border:1px solid rgba(255,180,50,.28);border-radius:18px;padding:clamp(20px,4vw,34px);box-shadow:0 0 35px rgba(255,140,0,.08)}
+.account-title{text-align:center;margin:0 0 8px;font-family:var(--pixel);font-size:clamp(.9rem,2.5vw,1.25rem);line-height:1.8}
+.account-subtitle{text-align:center;color:#aaa;margin:0 0 28px}
+.account-tabs{display:flex;gap:10px;margin-bottom:22px}
+.account-tabs button,.account-form button,.account-action{border:1px solid var(--amber);background:transparent;color:var(--amber);padding:13px 16px;cursor:pointer;font:inherit;font-weight:700;border-radius:8px}
+.account-tabs button{flex:1}.account-tabs button.active,.account-form button,.account-action.primary{background:var(--amber);color:#160d00}
+.account-form{display:grid;gap:13px}.account-form input,.account-input{width:100%;min-width:0;padding:13px 14px;border:1px solid #454545;border-radius:8px;background:#171717;color:#fff;font:inherit}
+.account-message{min-height:24px;margin-top:14px;text-align:center;color:var(--amber);font-size:.92rem}
+.account-hidden{display:none!important}
+.account-user-head{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.account-avatar{width:112px;height:112px;flex:0 0 112px;border-radius:18px;object-fit:cover;background:#242424;border:2px solid var(--amber)}
+.account-avatar-placeholder{display:grid;place-items:center;color:var(--amber);font-size:2.8rem}
+.account-user-info{flex:1;min-width:180px}.account-user-info h2{margin:0 0 5px;font-size:1.5rem}.account-user-info p{margin:0;color:#aaa;overflow-wrap:anywhere}
+.account-block{border-top:1px solid #303030;padding-top:22px;margin-top:22px}.account-block h3{margin:0 0 16px;color:var(--amber);font-family:var(--pixel);font-size:.78rem;line-height:1.8}
+.account-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.account-stat{background:#202020;border:1px solid #333;border-radius:12px;padding:17px 8px;text-align:center}.account-stat strong{display:block;font-size:2rem;line-height:1.2}.account-stat span{display:block;color:#aaa;font-size:.86rem;margin-top:6px}.stat-gold strong{color:#ffd700}.stat-silver strong{color:#c0c0c0}.stat-bronze strong{color:#cd7f32}
+.account-settings{display:grid;gap:12px}.account-setting{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 14px;background:#1a1a1a;border:1px solid #303030;border-radius:10px}.account-setting span{display:block}.account-setting small{display:block;color:#999}.account-setting input[type=checkbox]{width:20px;height:20px;accent-color:var(--amber);flex:0 0 auto}
+.account-achievements{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.account-achievement{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;background:#1b1b1b;border:1px solid #333;border-radius:10px;text-align:center}.account-achievement img{width:68px;height:68px;object-fit:contain}.account-achievement label{font-size:.82rem;line-height:1.35}.account-achievement input{accent-color:var(--amber)}
+.account-buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.account-buttons>*{flex:1 1 180px;text-align:center;text-decoration:none}.account-note{font-size:.85rem;color:#999;line-height:1.5}.account-public-link{display:block;margin-top:12px;color:var(--amber);overflow-wrap:anywhere}
+@media(max-width:600px){.account-page{padding:85px 12px 35px}.account-panel{padding:20px 15px}.account-stats{gap:7px}.account-stat{padding:14px 4px}.account-stat strong{font-size:1.65rem}.account-stat span{font-size:.75rem}.account-avatar{width:88px;height:88px;flex-basis:88px}}
+/* Public profile */
+.player-page{min-height:100vh;padding:110px 18px 60px;background:radial-gradient(ellipse at 50% 0,rgba(255,138,0,.10),transparent 55%)}
+.player-wrap{width:min(900px,100%);margin:0 auto}.player-panel{background:rgba(15,15,15,.96);border:1px solid rgba(255,180,50,.28);border-radius:18px;padding:clamp(20px,4vw,34px)}
+.player-hero{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.player-avatar{width:124px;height:124px;border-radius:18px;border:2px solid var(--amber);object-fit:cover;background:#242424}.player-name{margin:0;font-size:clamp(1.5rem,4vw,2.2rem)}.player-label{color:#999;margin:5px 0 0}.player-section{border-top:1px solid #303030;margin-top:26px;padding-top:22px}.player-section h2{font-family:var(--pixel);font-size:.8rem;color:var(--amber);line-height:1.8}.player-empty{text-align:center;color:#aaa;padding:35px 10px}

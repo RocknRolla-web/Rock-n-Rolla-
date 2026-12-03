@@ -1,0 +1,230 @@
+
+/* ===== ROCK'N'ROLLA: ЕДИНОЕ МЕНЮ ===== */
+
+.header .header-inner {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+}
+
+.header .brand {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+}
+
+.header .brand-img {
+    max-width: 100% !important;
+    height: 60px;
+    object-fit: contain;
+}
+
+.rnr-old-navigation-hidden {
+    display: none !important;
+}
+
+/* Кнопка */
+.rnr-global-menu-host {
+    position: relative !important;
+    z-index: 10050 !important;
+    flex: 0 0 124px !important;
+    width: 124px !important;
+    min-width: 124px !important;
+    max-width: 124px !important;
+    margin-left: auto !important;
+}
+
+.rnr-global-menu-button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-direction: row !important;
+    gap: 10px !important;
+
+    width: 124px !important;
+    min-width: 124px !important;
+    max-width: 124px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 0 12px !important;
+    flex-shrink: 0 !important;
+
+    border: 1px solid #F6CF66 !important;
+    border-radius: 7px !important;
+    background: #111 !important;
+    color: #F6CF66 !important;
+
+    font-family: 'Press Start 2P', monospace !important;
+    font-size: 10px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+}
+
+.rnr-global-menu-button span {
+    display: inline-block !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: none !important;
+    border: 0 !important;
+    transform: none !important;
+    opacity: 1 !important;
+    white-space: nowrap !important;
+}
+
+.rnr-global-menu-arrow {
+    color: #ED471C !important;
+    transition: transform .2s ease !important;
+}
+
+.rnr-global-menu-button[aria-expanded="true"] .rnr-global-menu-arrow {
+    transform: rotate(180deg) !important;
+}
+
+/* Выпадающая панель */
+.rnr-global-menu-panel {
+    position: fixed !important;
+    z-index: 10049 !important;
+
+    top: 76px !important;
+    right: max(14px, calc((100vw - 1180px) / 2)) !important;
+    left: auto !important;
+
+    box-sizing: border-box !important;
+    width: min(390px, calc(100vw - 28px)) !important;
+    max-height: 0 !important;
+    overflow-y: auto !important;
+
+    padding: 0 8px !important;
+    border: 1px solid transparent !important;
+    border-radius: 9px !important;
+    background: rgba(12, 12, 12, .98) !important;
+
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: translateY(-8px) !important;
+
+    transition:
+        opacity .2s ease,
+        transform .2s ease,
+        visibility .2s ease,
+        max-height .2s ease !important;
+}
+
+.rnr-global-menu-panel.open {
+    max-height: min(75vh, 620px) !important;
+    padding: 8px !important;
+    border-color: #ED471C !important;
+
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translateY(0) !important;
+}
+
+/* Пункты меню */
+.rnr-global-menu-panel a,
+.rnr-global-menu-panel button {
+    display: flex !important;
+    align-items: center !important;
+
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-height: 43px !important;
+    height: auto !important;
+    padding: 11px 13px !important;
+
+    border: 0 !important;
+    border-bottom: 1px solid rgba(255,255,255,.09) !important;
+    border-radius: 0 !important;
+
+    background: transparent !important;
+    color: #f2f2f2 !important;
+
+    font-family: 'Inter', Arial, sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    line-height: 1.5 !important;
+    text-align: left !important;
+    text-decoration: none !important;
+
+    cursor: pointer !important;
+    box-shadow: none !important;
+}
+
+.rnr-global-menu-panel a:hover,
+.rnr-global-menu-panel button:hover {
+    color: #F6CF66 !important;
+    background: rgba(237,71,28,.10) !important;
+}
+
+/* Страницы без шапки */
+.rnr-global-menu-host.floating {
+    position: fixed !important;
+    top: 16px !important;
+    right: 14px !important;
+}
+
+/* Планшеты и небольшие экраны */
+@media (min-width: 481px) and (max-width: 680px) {
+    .header .header-inner {
+        flex-wrap: nowrap !important;
+        gap: 8px !important;
+    }
+
+    .header .brand {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+    }
+
+    .header .brand-img {
+        width: auto !important;
+        max-width: 150px !important;
+        max-height: 55px !important;
+    }
+
+    .rnr-global-menu-host.in-header {
+        flex: 0 0 124px !important;
+        width: 124px !important;
+        min-width: 124px !important;
+    }
+}
+
+/* Телефоны */
+@media (max-width: 480px) {
+    .rnr-global-menu-host.in-header {
+        flex: 0 0 116px !important;
+        width: 116px !important;
+        min-width: 116px !important;
+    }
+
+    .rnr-global-menu-button {
+        width: 116px !important;
+        min-width: 116px !important;
+        max-width: 116px !important;
+        height: 42px !important;
+        min-height: 42px !important;
+        font-size: 9px !important;
+    }
+
+    .rnr-global-menu-panel {
+        top: 66px !important;
+        right: 14px !important;
+        width: min(360px, calc(100vw - 28px)) !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rnr-global-menu-panel,
+    .rnr-global-menu-arrow {
+        transition: none !important;
+    }
+}
+
+/* Скрываем старую кнопку и старую навигацию */
+.rnr-old-navigation-hidden {
+    display: none !important;
+}

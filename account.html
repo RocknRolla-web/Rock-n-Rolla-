@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Аккаунт игрока — Rock'n'Rolla</title>
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/account.css">
+</head>
+<body>
+  <main class="account-page">
+    <div class="account-wrap">
+      <div class="account-top"><a href="index.html">← На главную</a><a href="player.html" id="my-public-link-top" class="account-hidden">Мой публичный профиль ↗</a></div>
+      <section class="account-panel">
+        <h1 class="account-title">АККАУНТ ИГРОКА</h1>
+        <p class="account-subtitle">Твой профиль в Rock'n'Rolla</p>
+
+        <div id="auth-section">
+          <div class="account-tabs">
+            <button type="button" id="login-tab" class="active">Войти</button>
+            <button type="button" id="register-tab">Регистрация</button>
+          </div>
+          <form id="login-form" class="account-form">
+            <input type="email" id="login-email" placeholder="Электронная почта" autocomplete="email" required>
+            <input type="password" id="login-password" placeholder="Пароль" autocomplete="current-password" required>
+            <button type="submit">ВОЙТИ</button>
+          </form>
+          <form id="register-form" class="account-form account-hidden">
+            <input type="text" id="register-name" placeholder="Имя игрока" maxlength="30" required>
+            <input type="email" id="register-email" placeholder="Электронная почта" autocomplete="email" required>
+            <input type="password" id="register-password" placeholder="Пароль (минимум 6 символов)" minlength="6" autocomplete="new-password" required>
+            <button type="submit">СОЗДАТЬ АККАУНТ</button>
+          </form>
+          <div id="account-message" class="account-message" role="status"></div>
+        </div>
+
+        <div id="user-section" class="account-hidden">
+          <div class="account-user-head">
+            <img id="account-avatar" class="account-avatar account-hidden" alt="Фото профиля">
+            <div id="account-avatar-placeholder" class="account-avatar account-avatar-placeholder">?</div>
+            <div class="account-user-info">
+              <h2 id="user-display-name">Игрок</h2>
+              <p id="user-email"></p>
+              <p class="account-note">Это твой личный кабинет. Настройки публичности определяют, что увидят другие посетители.</p>
+            </div>
+          </div>
+
+<div class="account-block">
+  <h3>О СЕБЕ</h3>
+  <p class="account-note">
+    Расскажи другим игрокам немного о себе. Это описание будет видно в твоём публичном профиле.
+  </p>
+
+  <textarea
+    id="profile-bio"
+    class="account-input"
+    maxlength="300"
+    rows="4"
+    placeholder="Например: Люблю музыку, квизы и Rock'n'Rolla!"
+  ></textarea>
+
+  <p class="account-note">
+    <span id="bio-counter">0</span>/300 символов
+  </p>
+
+  <div class="account-buttons">
+    <button type="button" class="account-action primary" id="save-bio">
+      СОХРАНИТЬ ОПИСАНИЕ
+    </button>
+  </div>
+</div>
+
+          <div class="account-block">
+            <h3>ФОТО ПРОФИЛЯ</h3>
+            <form id="avatar-form" class="account-form">
+              <input type="file" id="avatar-file" accept="image/jpeg,image/png,image/webp" class="account-input">
+              <p class="account-note">JPG, PNG или WebP. Максимум 5 МБ.</p>
+              <button type="submit">ЗАГРУЗИТЬ ФОТО</button>
+            </form>
+          </div>
+
+          <div class="account-block">
+            <h3>ЧТО ВИДЯТ ДРУГИЕ</h3>
+            <div class="account-settings">
+              <label class="account-setting"><span>Публичный профиль<small>Разрешить другим открывать страницу</small></span><input type="checkbox" id="setting-public"></label>
+              <label class="account-setting"><span>Фотография<small>Показывать аватар в профиле</small></span><input type="checkbox" id="setting-avatar"></label>
+              <label class="account-setting"><span>Статистика<small>Показывать призовые места</small></span><input type="checkbox" id="setting-stats"></label>
+              <label class="account-setting"><span>Достижения<small>Показывать выбранные ачивки</small></span><input type="checkbox" id="setting-achievements"></label>
+              <label class="account-setting account-hidden" id="role-badge-setting"><span>Статус администратора<small>Показывать тег [OWNER] или [ADMIN] обычным игрокам</small></span><input type="checkbox" id="setting-role-badge"></label>
+            </div>
+            <div class="account-buttons">
+              <button type="button" class="account-action primary" id="save-settings">СОХРАНИТЬ НАСТРОЙКИ</button>
+              <a class="account-action" id="my-public-link" href="player.html">ОТКРЫТЬ МОЙ ПРОФИЛЬ</a>
+            </div>
+            <a id="public-profile-url" class="account-public-link account-hidden" target="_blank" rel="noopener"></a>
+          </div>
+
+          <div class="account-block">
+            <h3>ВИТРИНА ДОСТИЖЕНИЙ</h3>
+            <p class="account-note">Отметь полученные достижения, которые хочешь показывать в публичном профиле.</p>
+            <div id="achievement-list" class="account-achievements"><p class="account-note">Загружаем достижения...</p></div>
+            <div class="account-buttons"><button type="button" class="account-action primary" id="save-showcase">СОХРАНИТЬ ВИТРИНУ</button></div>
+          </div>
+
+          <div id="account-message-user" class="account-message" role="status"></div>
+          <div class="account-buttons"><button type="button" class="account-action" id="logout-button">ВЫЙТИ ИЗ АККАУНТА</button></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/achievements-data.js"></script>
+  <script src="js/achievements.js"></script>
+<script src="js/virtual-keyboard.js"></script>
+  <script src="js/account.js"></script>
+</body>
+</html>

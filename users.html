@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Пользователи — Rock'n'Rolla</title>
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+
+    <style>
+        .users-page {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .users-toolbar {
+            display: flex;
+            gap: 12px;
+            margin: 24px 0;
+            flex-wrap: wrap;
+        }
+
+        .users-toolbar input {
+            flex: 1;
+            min-width: 220px;
+            padding: 13px;
+            border: 1px solid #555;
+            border-radius: 8px;
+            background: #151515;
+            color: white;
+        }
+
+        .user-card {
+            background: #171717;
+            border: 1px solid #393939;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .user-info h3 {
+            margin: 0 0 8px;
+            color: #ffb52e;
+        }
+
+        .user-info p {
+            margin: 5px 0;
+            color: #bbb;
+            font-size: 13px;
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .user-actions button {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .ban-button {
+            background: #a83232;
+            color: white;
+        }
+
+        .unban-button {
+            background: #277a42;
+            color: white;
+        }
+
+        .user-status {
+            color: #65d887;
+            font-weight: bold;
+        }
+
+        .user-status.banned {
+            color: #ff6565;
+        }
+
+        #usersMessage {
+            color: #ffb52e;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="users-page">
+    <h1>Пользователи</h1>
+    <p>Управление зарегистрированными аккаунтами Rock'n'Rolla.</p>
+
+    <div class="users-toolbar">
+        <input
+            type="text"
+            id="userSearch"
+            placeholder="Поиск по имени..."
+        >
+    </div>
+
+    <div id="usersMessage">Загрузка пользователей...</div>
+    <div id="usersList"></div>
+</main>
+
+<script>
+const db = window.supabaseClient;
+
+const usersList = document.getElementById("usersList");
+const usersMessage = document.getElementById("usersMessage");
+const userSearch = document.getElementById("userSearch");
+
+let allUsers = [];
+let currentProfile = null;
+
+async function initUsersPage() {
+    const { data: sessionData, error: sessionError } =
+        await db.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+        usersMessage.textContent = "Сначала войдите в аккаунт.";
+        return;
+    }
+
+    const currentUserId = sessionData.session.user.id;
+
+    const { data: profile, error: profileError } = await db
+        .from("profiles")
+        .select("role")
+        .eq("user_id", currentUserId)
+        .single();
+
+    if (profileError || !profile ||
+        !["owner", "admin"].includes(profile.role)) {
+        usersMessage.textContent = "У вас нет доступа к этой странице.";
+        return;
+    }
+
+    currentProfile = profile;
+
+    await loadUsers();
+}
+
+
+async function loadUsers() {
+    usersMessage.textContent = "Загрузка пользователей...";
+
+    const { data, error } = await db
+        .from("profiles")
+        .select("user_id, display_name, role, created_at, is_banned, ban_reason")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Ошибка загрузки пользователей:", error);
+        usersMessage.textContent = "Ошибка загрузки: " + error.message;
+        return;
+    }
+
+    allUsers = data || [];
+    renderUsers();
+}
+
+
+function renderUsers() {
+    const search = userSearch.value.toLowerCase().trim();
+
+    const filtered = allUsers.filter(user =>
+        (user.display_name || "")
+            .toLowerCase()
+            .includes(search)
+    );
+
+    usersList.innerHTML = "";
+
+    usersMessage.textContent =
+        "Всего зарегистрировано: " + allUsers.length;
+
+    if (!filtered.length) {
+        usersList.innerHTML = "<p>Пользователи не найдены.</p>";
+        return;
+    }
+
+    filtered.forEach(user => {
+        const card = document.createElement("div");
+        card.className = "user-card";
+
+        const info = document.createElement("div");
+        info.className = "user-info";
+
+        const name = document.createElement("h3");
+        name.textContent = user.display_name || "Без имени";
+
+        const role = document.createElement("p");
+        role.textContent = "Роль: " + user.role;
+
+        const date = document.createElement("p");
+        date.textContent = "Регистрация: " +
+            (user.created_at
+                ? new Date(user.created_at).toLocaleDateString("ru-RU")
+                : "Неизвестно");
+
+        const status = document.createElement("p");
+        status.className = "user-status" +
+            (user.is_banned ? " banned" : "");
+
+        status.textContent = user.is_banned
+            ? "ЗАБЛОКИРОВАН"
+            : "АКТИВЕН";
+
+        info.append(name, role, date, status);
+
+        if (user.is_banned && user.ban_reason) {
+            const reason = document.createElement("p");
+            reason.textContent = "Причина: " + user.ban_reason;
+            info.append(reason);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "user-actions";
+
+        if (user.role === "player") {
+            const button = document.createElement("button");
+
+            button.className = user.is_banned
+                ? "unban-button"
+                : "ban-button";
+
+            button.textContent = user.is_banned
+                ? "Разблокировать"
+                : "Заблокировать";
+
+            button.addEventListener("click", () =>
+                changeBanStatus(user)
+            );
+
+            actions.append(button);
+        }
+
+        card.append(info, actions);
+        usersList.append(card);
+    });
+}
+
+
+
+async function changeBanStatus(user) {
+    if (user.role !== "player") {
+        alert("Можно блокировать только обычных игроков.");
+        return;
+    }
+
+    let reason = "";
+
+    if (!user.is_banned) {
+        reason = prompt("Укажи причину блокировки:");
+
+        if (reason === null) return;
+
+        reason = reason.trim();
+
+        if (!reason) {
+            alert("Необходимо указать причину блокировки.");
+            return;
+        }
+    } else {
+        if (!confirm("Разблокировать этого игрока?")) return;
+    }
+
+    const { data, error } = await db.functions.invoke("manage-ban", {
+        body: {
+            user_id: user.user_id,
+            ban: !user.is_banned,
+            reason: reason
+        }
+    });
+
+    if (error) {
+        console.error("Ошибка блокировки:", error);
+        alert("Ошибка: " + error.message);
+        return;
+    }
+
+    console.log("Ответ manage-ban:", data);
+
+    if (!data || !data.success) {
+        alert(data?.error || "Неизвестная ошибка.");
+        return;
+    }
+
+    alert(data.message);
+    await loadUsers();
+}
+
+
+userSearch.addEventListener("input", renderUsers);
+
+initUsersPage();
+</script>
+
+</body>
+</html>

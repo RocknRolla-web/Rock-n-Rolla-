@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Команды сообщества Rock'n'Rolla — объединяйся, участвуй в квизах и представляй свою команду.">
+  <title>Команды — Rock'n'Rolla</title>
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/clans.css">
+</head>
+<body class="clans-page">
+  <div class="crt" aria-hidden="true"></div>
+
+  <header class="clans-topbar">
+    <a class="clans-brand" href="index.html" aria-label="Rock'n'Rolla — на главную">
+      <img src="images/logo.png" alt="Rock'n'Rolla">
+      <span>ROCK'N'ROLLA</span>
+    </a>
+    <nav class="clans-topnav">
+      <a href="index.html">ГЛАВНАЯ</a>
+      <a href="my-achievements.html">ДОСТИЖЕНИЯ</a>
+      <a href="account.html" id="clans-account-link">АККАУНТ</a>
+    </nav>
+  </header>
+
+  <main class="clans-wrap">
+    <section class="clans-hero">
+      <div class="clans-hero-grid" aria-hidden="true"></div>
+      <div class="clans-eyebrow"><span class="clans-live-dot"></span> COMMUNITY / TEAM UP</div>
+      <h1>КОМАНДЫ<br><span>ROCK'N'ROLLA</span></h1>
+      <p>Собери свою команду. Найди единомышленников.</p>
+      <div class="clans-hero-line"><span></span><b>НЕ ИГРАЙ В ОДИНОЧКУ</b><span></span></div>
+    </section>
+
+    <section class="clans-dashboard" aria-label="Управление командами">
+      <div class="clans-dashboard-copy">
+        <span class="clans-kicker">ТВОЯ КОМАНДА</span>
+        <h2 id="my-clan-title">ПОКА БЕЗ КОМАНДЫ</h2>
+        <p id="my-clan-description">Создай собственную команду или найди ту, с которой тебе будет комфортно</p>
+      </div>
+      <div class="clans-dashboard-actions">
+        <button class="clans-button clans-button-primary" id="create-clan-button" type="button">＋ СОЗДАТЬ КОМАНДУ</button>
+        <a class="clans-button clans-button-quiet" id="login-clan-button" href="account.html">ВОЙТИ В АККАУНТ</a>
+      </div>
+    </section>
+
+    <!-- РЕЙТИНГ КЛАНОВ -->
+    <section class="clan-leaderboard-section">
+      <div class="clans-section-heading">
+        <div>
+          <span class="clans-kicker">THE HALL OF FAME</span>
+          <h2>РЕЙТИНГ КОМАНД</h2>
+        </div>
+        <div class="clans-total">
+          <strong>3 / 2 / 1</strong>
+          <span>БАЛЛЫ</span>
+        </div>
+      </div>
+
+      <p class="clan-leaderboard-description">
+        Каждое первое место приносит 3 балла, второе — 2, третье — 1.
+        Рейтинг учитывает результаты всей команды.
+      </p>
+
+      <div id="clan-leaderboard-status" class="clans-status">
+        ЗАГРУЖАЕМ РЕЙТИНГ...
+      </div>
+
+      <div id="clan-leaderboard" class="clan-leaderboard"></div>
+    </section>
+
+    <section class="clans-catalog-section">
+      <div class="clans-section-heading">
+        <div>
+          <span class="clans-kicker">THE ROSTER</span>
+          <h2>НАЙДИ СВОИХ</h2>
+        </div>
+        <div class="clans-total"><strong id="clans-total">—</strong><span>КОМАНДЫ</span></div>
+      </div>
+
+      <div class="clans-tools">
+        <label class="clans-search">
+          <span aria-hidden="true">⌕</span>
+          <input type="search" id="clan-search" placeholder="Найти команду по названию..." maxlength="40">
+        </label>
+        <label class="clans-filter">
+          <span>СОРТИРОВКА</span>
+          <select id="clan-sort">
+            <option value="new">Сначала новые</option>
+            <option value="members">По составу</option>
+            <option value="name">По названию</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="clans-status" class="clans-status" role="status">ПОДКЛЮЧАЕМСЯ К СООБЩЕСТВУ...</div>
+      <div id="clans-grid" class="clans-grid"></div>
+    </section>
+
+    <footer class="clans-footer">
+      <span>ROCK'N'ROLLA / COMMUNITY DIVISION</span>
+      <a href="index.html">← ВЕРНУТЬСЯ НА САЙТ</a>
+    </footer>
+  </main>
+
+  <div class="clans-modal" id="clan-modal" aria-hidden="true">
+    <div class="clans-modal-backdrop" data-close-modal></div>
+    <section class="clans-modal-panel" role="dialog" aria-modal="true" aria-labelledby="clan-modal-title">
+      <button class="clans-modal-close" type="button" data-close-modal aria-label="Закрыть">×</button>
+      <div id="clan-modal-content"></div>
+    </section>
+  </div>
+
+  <div class="clans-toast" id="clans-toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+<script src="js/achievements-data.js"></script>
+<script src="js/achievements.js"></script>
+
+  <script src="js/clans.js"></script>
+</body>
+</html>

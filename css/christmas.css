@@ -1,0 +1,220 @@
+
+/* ===== ROCK'N'ROLLA — WINTER ARCADE THEME ===== */
+
+body.christmas-theme {
+    --bg: #101C32;
+    --bg2: #14243D;
+    --amber: #F6CF66;
+    --amber-soft: #FFE6A0;
+    --yellow: #FFE7A3;
+    --red: #ED471C;
+    --green: #55D69A;
+    --white: #F5F7FC;
+    --grey: #AAB8CC;
+    --line: rgba(170, 200, 235, .18);
+
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(52, 91, 145, .38), transparent 60%),
+        linear-gradient(180deg, #101C32 0%, #14243D 55%, #0B1729 100%) !important;
+    background-attachment: fixed !important;
+    color: var(--white) !important;
+}
+
+/* Основной фон */
+body.christmas-theme main,
+body.christmas-theme .hero,
+body.christmas-theme .section,
+body.christmas-theme .section.alt,
+body.christmas-theme .about,
+body.christmas-theme .footer {
+    background-color: transparent !important;
+}
+
+/* Заголовки */
+body.christmas-theme h1,
+body.christmas-theme h2,
+body.christmas-theme h3,
+body.christmas-theme .sec-title,
+body.christmas-theme .quiz-logo {
+    color: var(--amber) !important;
+}
+
+/* Шапка и подвал */
+body.christmas-theme .header,
+body.christmas-theme .footer,
+body.christmas-theme .news-header,
+body.christmas-theme .leaderboard-header {
+    background: rgba(12, 25, 45, .96) !important;
+    border-color: rgba(246, 207, 102, .45) !important;
+}
+
+/* Карточки */
+body.christmas-theme .event-card,
+body.christmas-theme .fame-card,
+body.christmas-theme .news-card,
+body.christmas-theme .about,
+body.christmas-theme .cabinet,
+body.christmas-theme .screen,
+body.christmas-theme .leaderboard-card {
+    background-color: rgba(18, 35, 59, .94) !important;
+    border-color: var(--line) !important;
+    color: var(--white) !important;
+}
+
+/* Кнопки */
+body.christmas-theme .btn,
+body.christmas-theme button,
+body.christmas-theme .nav-contact-button {
+    border-color: var(--amber) !important;
+}
+
+body.christmas-theme .btn-primary {
+    background: linear-gradient(180deg, #ED471C, #B93216) !important;
+    color: #fff !important;
+}
+
+/* Ссылки и акценты */
+body.christmas-theme a {
+    color: var(--amber);
+}
+
+body.christmas-theme .pixel,
+body.christmas-theme .blink {
+    color: var(--yellow) !important;
+}
+
+/* Поля ввода */
+body.christmas-theme input,
+body.christmas-theme textarea,
+body.christmas-theme select {
+    background: #101C32 !important;
+    color: var(--white) !important;
+    border-color: var(--line) !important;
+}
+
+/* Сетка главного экрана — очень деликатная */
+body.christmas-theme .hero-grid {
+    background:
+        radial-gradient(
+            60% 50% at 50% 20%,
+            rgba(120, 170, 230, .13),
+            transparent 70%
+        ),
+        linear-gradient(
+            transparent 97%,
+            rgba(190, 215, 255, .035) 97%
+        ) 0 0 / 100% 38px,
+        linear-gradient(
+            90deg,
+            transparent 97%,
+            rgba(190, 215, 255, .025) 97%
+        ) 0 0 / 38px 100%;
+}
+
+/* Снег */
+#christmasSnow {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 50;
+}
+
+/* Гирлянда под шапкой */
+#christmasGarland {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: 38px;
+    pointer-events: none;
+    z-index: 1001;
+    overflow: visible;
+}
+
+#christmasGarland svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 34px;
+    overflow: visible;
+}
+
+#christmasGarland .garland-wire {
+    fill: none;
+    stroke: #26372F;
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+}
+
+#christmasGarland .garland-bulb {
+    position: absolute;
+    width: 9px;
+    height: 12px;
+    border-radius: 50% 50% 45% 45%;
+    transform: translateX(-50%);
+    box-shadow: 0 0 8px currentColor, 0 0 15px currentColor;
+    animation: christmasBulbGlow 2.8s ease-in-out infinite alternate;
+}
+
+#christmasGarland .garland-bulb:nth-of-type(4n + 1) {
+    color: #FF554D;
+    background: #FF554D;
+}
+
+#christmasGarland .garland-bulb:nth-of-type(4n + 2) {
+    color: #F6CF66;
+    background: #F6CF66;
+    animation-delay: .6s;
+}
+
+#christmasGarland .garland-bulb:nth-of-type(4n + 3) {
+    color: #55D69A;
+    background: #55D69A;
+    animation-delay: 1.2s;
+}
+
+#christmasGarland .garland-bulb:nth-of-type(4n) {
+    color: #91C9FF;
+    background: #91C9FF;
+    animation-delay: 1.8s;
+}
+
+@keyframes christmasBulbGlow {
+    from {
+        opacity: .65;
+        filter: brightness(.8);
+    }
+    to {
+        opacity: 1;
+        filter: brightness(1.35);
+    }
+}
+
+/* На телефонах лампочки чуть меньше */
+@media (max-width: 600px) {
+    #christmasGarland {
+        height: 30px;
+    }
+
+    #christmasGarland svg {
+        height: 28px;
+    }
+
+    #christmasGarland .garland-bulb {
+        width: 7px;
+        height: 9px;
+    }
+}
+
+/* Уважение к настройке уменьшения анимации */
+@media (prefers-reduced-motion: reduce) {
+    #christmasSnow {
+        display: none;
+    }
+
+    #christmasGarland .garland-bulb {
+        animation: none;
+    }
+}

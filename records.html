@@ -1,0 +1,570 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Рекорды — Rock'n'Rolla</title>
+    <link rel="icon" type="image/png" href="images/favicon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+    <script src="js/theme.js"></script>
+
+    <style>
+        .records-page {
+            min-height: 100vh;
+            padding-bottom: 60px;
+        }
+
+        .records-header {
+            text-align: center;
+            padding: 55px 20px 25px;
+        }
+
+        .records-header h1 {
+            color: #ff9d00;
+            font-family: "Press Start 2P", cursive;
+            font-size: clamp(22px, 4vw, 38px);
+            line-height: 1.5;
+        }
+
+        .records-subtitle {
+            color: #aaa;
+            font-size: 13px;
+            margin-top: 15px;
+            line-height: 1.8;
+        }
+
+        .records-main {
+            width: min(1050px, calc(100% - 30px));
+            margin: 0 auto;
+        }
+
+        .records-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 30px 0;
+        }
+
+        .records-tabs button {
+            padding: 13px 22px;
+            border: 1px solid #ff9d00;
+            border-radius: 6px;
+            background: transparent;
+            color: #ffb52e;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: Inter, sans-serif;
+            white-space: nowrap;
+        }
+
+        .records-tabs button.active {
+            background: #ff9d00;
+            color: #111;
+        }
+
+        .records-section-title {
+            color: #ffb52e;
+            font-family: "Press Start 2P", cursive;
+            font-size: 14px;
+            line-height: 1.8;
+            text-align: center;
+            margin: 45px 0 25px;
+        }
+
+        .records-podium {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 15px;
+            margin: 30px auto 45px;
+        }
+
+        .records-podium-card {
+            flex: 1;
+            max-width: 260px;
+            min-height: 190px;
+            padding: 20px 12px;
+            text-align: center;
+            background: #1c1c1c;
+            border: 1px solid #444;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .records-podium-card.first {
+            min-height: 235px;
+            border-color: #ffb52e;
+            box-shadow: 0 0 20px #ff9d0025;
+        }
+
+        .records-medal {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .records-podium-logo {
+            width: 65px;
+            height: 65px;
+            object-fit: cover;
+            border-radius: 50%;
+            margin-bottom: 12px;
+        }
+
+        .records-podium-name {
+            color: #fff;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .records-podium-wins {
+            color: #ffb52e;
+            font-weight: 700;
+            margin-top: 12px;
+            font-size: 13px;
+        }
+
+        .records-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .records-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 16px;
+            background: #1c1c1c;
+            border: 1px solid #383838;
+            border-radius: 9px;
+            min-width: 0;
+        }
+
+        .records-rank {
+            width: 45px;
+            flex-shrink: 0;
+            text-align: center;
+            color: #ffb52e;
+            font-weight: 700;
+            font-size: 17px;
+        }
+
+        .records-logo {
+            width: 52px;
+            height: 52px;
+            flex-shrink: 0;
+            object-fit: cover;
+            border-radius: 50%;
+            background: #292929;
+        }
+
+        .records-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .records-name {
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .records-stats {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+            color: #aaa;
+            font-size: 12px;
+        }
+
+        .records-wins {
+            color: #ffb52e;
+            font-weight: 700;
+            white-space: nowrap;
+            font-size: 13px;
+            text-align: right;
+        }
+
+        .records-message {
+            padding: 35px 15px;
+            text-align: center;
+            color: #aaa;
+            background: #1c1c1c;
+            border-radius: 9px;
+        }
+
+        .records-error {
+            color: #ff7777;
+        }
+
+        @media (max-width: 600px) {
+            .records-header {
+                padding-top: 35px;
+            }
+
+            .records-podium {
+                gap: 7px;
+            }
+
+            .records-podium-card {
+                padding: 13px 6px;
+                min-height: 165px;
+            }
+
+            .records-podium-card.first {
+                min-height: 195px;
+            }
+
+            .records-podium-name {
+                font-size: 11px;
+            }
+
+            .records-podium-logo {
+                width: 45px;
+                height: 45px;
+            }
+
+            .records-row {
+                gap: 9px;
+                padding: 12px 9px;
+            }
+
+            .records-rank {
+                width: 30px;
+                font-size: 14px;
+            }
+
+            .records-logo {
+                width: 40px;
+                height: 40px;
+            }
+
+            .records-name {
+                font-size: 13px;
+            }
+
+            .records-stats {
+                font-size: 10px;
+                gap: 8px;
+            }
+
+            .records-wins {
+                font-size: 11px;
+            }
+
+            .records-tabs button {
+                flex: 1;
+                padding: 12px 8px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body class="records-page">
+
+    <header class="records-header">
+        <a href="index.html">← НА ГЛАВНУЮ</a>
+
+        <h1>ЗАЛ СЛАВЫ</h1>
+
+        <div class="records-subtitle">
+            ЛЕГЕНДЫ ROCK'N'ROLLA.<br>
+            ПОБЕДЫ, КОТОРЫЕ ОСТАЮТСЯ В ИСТОРИИ.
+        </div>
+    </header>
+
+    <main class="records-main">
+
+<div class="records-tabs">
+    <button id="teamsTab" class="active" type="button">
+        КОМАНДЫ
+    </button>
+
+    <button id="playersTab" type="button">
+        ИГРОКИ
+    </button>
+
+    
+</div>
+
+        <section id="podiumSection">
+            <h2 class="records-section-title">ТРОЙКА ЛИДЕРОВ</h2>
+            <div class="records-podium" id="podium"></div>
+        </section>
+
+        <section>
+            <h2 class="records-section-title" id="rankingTitle">
+                ЛУЧШИЕ КОМАНДЫ
+            </h2>
+
+            <div class="records-list" id="ranking">
+                <div class="records-message">ЗАГРУЗКА...</div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const ranking = document.getElementById("ranking");
+        const podium = document.getElementById("podium");
+        const podiumSection = document.getElementById("podiumSection");
+
+        const teamsTab = document.getElementById("teamsTab");
+const playersTab = document.getElementById("playersTab");
+
+const rankingTitle = document.getElementById("rankingTitle");
+
+        function medal(rank) {
+            return {
+                1: "🥇",
+                2: "🥈",
+                3: "🥉"
+            }[rank] || "";
+        }
+
+        function pluralWins(number) {
+            const n = Math.abs(Number(number)) % 100;
+            const last = n % 10;
+
+            if (n > 10 && n < 20) return "ПОБЕД";
+            if (last > 1 && last < 5) return "ПОБЕДЫ";
+            if (last === 1) return "ПОБЕДА";
+
+            return "ПОБЕД";
+        }
+
+        function makeLogo(url, className) {
+            const img = document.createElement("img");
+            img.className = className;
+            img.alt = "Логотип команды";
+
+            if (url) {
+                img.src = url;
+                img.onerror = () => {
+                    img.style.display = "none";
+                };
+            } else {
+                img.style.display = "none";
+            }
+
+            return img;
+        }
+
+        function makePodiumCard(item) {
+            const card = document.createElement("div");
+
+            card.className = "records-podium-card" +
+                (Number(item.rank) === 1 ? " first" : "");
+
+            const medalElement = document.createElement("div");
+            medalElement.className = "records-medal";
+            medalElement.textContent = medal(item.rank);
+
+            const logo = makeLogo(
+                item.logo_url || item.emblem_url,
+"records-podium-logo"
+            );
+
+            const name = document.createElement("h3");
+            name.className = "records-podium-name";
+            name.textContent = item.name;
+
+            const wins = document.createElement("div");
+            wins.className = "records-podium-wins";
+            wins.textContent = item.rating_points + " ОЧКОВ";
+
+            card.append(medalElement, logo, name, wins);
+
+            return card;
+        }
+
+        function makeRow(item, isTeam) {
+            const card = document.createElement("div");
+            card.className = "records-row";
+
+            const rank = document.createElement("div");
+            rank.className = "records-rank";
+            rank.textContent = medal(item.rank) || ("#" + item.rank);
+
+            const logo = isTeam
+                ? makeLogo(item.logo_url || item.emblem_url, "records-logo")
+                : null;
+
+            const info = document.createElement("div");
+            info.className = "records-info";
+
+            const name = document.createElement("div");
+            name.className = "records-name";
+            name.textContent = isTeam
+                ? item.name
+                : (item.display_name || "Игрок");
+
+            const stats = document.createElement("div");
+            stats.className = "records-stats";
+
+            const games = document.createElement("span");
+            games.textContent = "Игр: " + item.games_played;
+
+            const second = document.createElement("span");
+            second.textContent = "🥈 " + item.second_places;
+
+            const third = document.createElement("span");
+            third.textContent = "🥉 " + item.third_places;
+
+            stats.append(games, second, third);
+            info.append(name, stats);
+
+            const wins = document.createElement("div");
+            wins.className = "records-wins";
+            wins.textContent = item.rating_points + " ОЧКОВ";
+
+            if (logo) {
+                card.append(rank, logo, info, wins);
+            } else {
+                card.append(rank, info, wins);
+            }
+
+            return card;
+        }
+
+        async function loadRoleBadges(userIds) {
+            const ids = [...new Set((userIds || []).filter(Boolean))];
+            if (!ids.length) return {};
+            const { data, error } = await supabaseClient.rpc(
+                "get_public_role_badges",
+                { p_user_ids: ids }
+            );
+            if (error) {
+                console.warn("Не удалось загрузить статусные теги:", error.message);
+                return {};
+            }
+            return Object.fromEntries((data || []).map(item => [item.user_id, item.role]));
+        }
+
+        async function loadRanking(type) {
+            ranking.replaceChildren();
+            podium.replaceChildren();
+
+teamsTab.classList.toggle("active", type === "teams");
+playersTab.classList.toggle("active", type === "players");
+
+const isTeam = type === "teams";
+
+rankingTitle.textContent = isClan
+    ? "ЛУЧШИЕ КЛАНЫ"
+    : isTeam
+        ? "ЛУЧШИЕ КОМАНДЫ"
+        : "ЛУЧШИЕ ИГРОКИ";
+
+podiumSection.hidden = !isTeam;
+
+            const loading = document.createElement("div");
+            loading.className = "records-message";
+            loading.textContent = "ЗАГРУЗКА...";
+            ranking.appendChild(loading);
+
+            const viewName = isTeam
+                ? "team_leaderboard"
+                : "player_leaderboard";
+
+            const nameColumn = isTeam ? "name" : "display_name";
+
+            const { data, error } = await supabaseClient
+                .from(viewName)
+                .select("*")
+                .order("rank", { ascending: true })
+                .order(nameColumn, { ascending: true });
+
+            if (error) {
+                console.error("Ошибка рейтинга:", error);
+
+                ranking.replaceChildren();
+
+                const errorElement = document.createElement("div");
+                errorElement.className =
+                    "records-message records-error";
+                errorElement.textContent =
+                    "Ошибка загрузки: " + error.message;
+
+                ranking.appendChild(errorElement);
+                return;
+            }
+
+            ranking.replaceChildren();
+
+            if (!data || data.length === 0) {
+                const empty = document.createElement("div");
+                empty.className = "records-message";
+                empty.textContent = "ПОКА НЕТ РЕЗУЛЬТАТОВ.";
+
+                ranking.appendChild(empty);
+                return;
+            }
+
+            const roleBadges = isTeam
+                ? {}
+                : await loadRoleBadges(data.map(item => item.user_id));
+
+            if (isTeam) {
+                const topThree = data.filter(item => item.rank <= 3);
+
+                const podiumOrder = [...topThree].sort((a, b) => {
+                    if (a.rank === 1 && b.rank !== 1) return 1;
+                    if (b.rank === 1 && a.rank !== 1) return -1;
+                    return a.rank - b.rank;
+                });
+
+                podiumOrder.forEach(item => {
+                    podium.appendChild(makePodiumCard(item));
+                });
+            }
+
+            data.forEach(item => {
+                const row = makeRow(item, isTeam);
+                if (!isTeam && roleBadges[item.user_id]) {
+                    const name = row.querySelector(".records-name");
+                    const role = roleBadges[item.user_id];
+                    const badge = document.createElement("span");
+                    badge.className = "rnr-role-badge " + (role === "owner" ? "owner" : "admin");
+                    badge.textContent = role === "owner" ? "[OWNER]" : "[ADMIN]";
+                    name.appendChild(badge);
+                }
+                ranking.appendChild(row);
+            });
+        }
+
+        teamsTab.addEventListener("click", () => {
+    loadRanking("teams");
+});
+
+playersTab.addEventListener("click", () => {
+    loadRanking("players");
+});
+
+
+
+loadRanking("teams");
+    </script>
+
+    <script src="js/achievements-data.js"></script>
+    <script src="js/achievements.js"></script>
+
+
+</body>
+</html>

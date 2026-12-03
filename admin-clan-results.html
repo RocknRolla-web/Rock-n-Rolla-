@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="images/faviconadmin.png">
+    <title>Результаты кланов — Rock'n'Rolla</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #101010;
+            color: #fff;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        h1, h2 { color: #ff9d00; }
+
+        a {
+            color: #ff9d00;
+            text-decoration: none;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .panel {
+            background: #1b1b1b;
+            border: 1px solid #383838;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #ccc;
+            margin-bottom: 8px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 18px;
+            background: #292929;
+            color: white;
+            border: 1px solid #444;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 6px;
+            background: #ff9d00;
+            color: #111;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 4px;
+        }
+
+        button:hover { background: #ffc04d; }
+        button:disabled { opacity: .5; cursor: not-allowed; }
+
+        .secondary {
+            background: #333;
+            color: white;
+        }
+
+        .team-row {
+            display: grid;
+            grid-template-columns: 1fr 130px 130px;
+            gap: 12px;
+            align-items: center;
+            padding: 13px;
+            margin: 10px 0;
+            background: #252525;
+            border: 1px solid #3c3c3c;
+            border-radius: 8px;
+        }
+
+        .team-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .team-name input {
+            width: auto;
+            margin: 0;
+            accent-color: #ff9d00;
+        }
+
+        .team-row input[type="number"] {
+            margin: 0;
+            min-width: 0;
+        }
+
+        .muted {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .status {
+            margin: 15px 0;
+            color: #ffbd4a;
+            line-height: 1.5;
+        }
+
+        .danger { color: #ff7777; }
+
+        .event-info {
+            color: #bbb;
+            margin: -5px 0 20px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 650px) {
+            body { padding: 15px; }
+
+            .team-row {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .team-name {
+                grid-column: 1 / -1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="top">
+        <div>
+            <h1>Результаты кланов</h1>
+            <a href="dashboard.html">← Назад в панель управления</a>
+        </div>
+        <button id="logoutBtn">Выйти</button>
+    </div>
+
+    <div class="panel">
+        <h2>1. Выбери мероприятие</h2>
+
+        <label for="eventSelect">Мероприятие</label>
+        <select id="eventSelect">
+            <option value="">Загрузка мероприятий...</option>
+        </select>
+
+        <div id="eventInfo" class="event-info"></div>
+
+        <div id="pageStatus" class="status">
+            Загрузка...
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>2. Выбери участвовавшие кланы</h2>
+
+        <p class="muted">
+            Отметь только те команды, которые действительно участвовали.
+            Для каждой укажи занятое место.
+        </p>
+
+        <div id="teamsList">
+            <p class="muted">Сначала выбери мероприятие.</p>
+        </div>
+
+        <div style="margin-top:20px">
+            <button id="saveBtn" disabled>Сохранить результаты</button>
+            <button id="reloadBtn" class="secondary">Обновить список</button>
+        </div>
+
+        <div id="saveStatus" class="status"></div>
+    </div>
+
+</div>
+
+<script>
+const db = window.supabaseClient;
+
+let currentUser = null;
+let events = [];
+let clans = [];
+let existingResults = [];
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    })[char]);
+}
+
+async function init() {
+    if (!db) {
+        $('pageStatus').textContent = 'Ошибка: Supabase не подключён.';
+        return;
+    }
+
+    const { data: authData, error: authError } =
+        await db.auth.getUser();
+
+    if (authError || !authData.user) {
+        location.href = 'admin.html';
+        return;
+    }
+
+    currentUser = authData.user;
+
+    const { data: profile, error: profileError } = await db
+        .from('profiles')
+        .select('role')
+        .eq('user_id', currentUser.id)
+        .maybeSingle();
+
+    if (
+        profileError ||
+        !profile ||
+        !['owner', 'admin', 'editor'].includes(profile.role)
+    ) {
+        await db.auth.signOut();
+        location.href = 'admin.html';
+        return;
+    }
+
+    await loadEvents();
+    await loadClans();
+}
+
+async function loadEvents() {
+    $('pageStatus').textContent = 'Загружаем мероприятия...';
+
+    const { data, error } = await db
+        .from('events')
+        .select('id, title, event_date, location')
+        .order('event_date', { ascending: false });
+
+    if (error) {
+        console.error(error);
+        $('pageStatus').textContent =
+            'Не удалось загрузить мероприятия: ' + error.message;
+        return;
+    }
+
+    events = data || [];
+
+    const select = $('eventSelect');
+    select.replaceChildren();
+
+    if (!events.length) {
+        select.add(new Option('Мероприятий пока нет', ''));
+        $('pageStatus').textContent = 'Нет доступных мероприятий.';
+        return;
+    }
+
+    select.add(new Option('Выбери мероприятие...', ''));
+
+    events.forEach(event => {
+        const date = new Date(event.event_date)
+            .toLocaleDateString('ru-RU');
+
+        select.add(new Option(
+            `${date} — ${event.title}`,
+            event.id
+        ));
+    });
+
+    $('pageStatus').textContent = 'Мероприятия загружены.';
+}
+
+async function loadClans() {
+    const { data, error } = await db
+        .from('clans')
+        .select('id, name')
+        .order('name', { ascending: true });
+
+    if (error) {
+        console.error(error);
+        $('pageStatus').textContent =
+            'Не удалось загрузить кланы: ' + error.message;
+        return;
+    }
+
+    clans = data || [];
+}
+
+async function loadExistingResults(eventId) {
+    const { data, error } = await db
+        .from('clan_results')
+        .select('id, clan_id, place, points')
+        .eq('event_id', eventId);
+
+    if (error) throw error;
+
+    existingResults = data || [];
+}
+
+async function selectEvent() {
+    const eventId = $('eventSelect').value;
+    $('saveStatus').textContent = '';
+    $('saveBtn').disabled = true;
+
+    if (!eventId) {
+        $('eventInfo').textContent = '';
+        $('teamsList').innerHTML =
+            '<p class="muted">Сначала выбери мероприятие.</p>';
+        return;
+    }
+
+    const event = events.find(item => item.id === eventId);
+    if (!event) return;
+
+    const date = new Date(event.event_date)
+        .toLocaleString('ru-RU');
+
+    $('eventInfo').textContent =
+        `Дата: ${date} | Место: ${event.location || 'Не указано'}`;
+
+    $('pageStatus').textContent = 'Проверяем существующие результаты...';
+
+    try {
+        await loadExistingResults(eventId);
+        renderTeams();
+        $('pageStatus').textContent =
+            'Отметь участвовавшие кланы и укажи их места.';
+    } catch (error) {
+        console.error(error);
+        $('pageStatus').textContent =
+            'Ошибка загрузки результатов: ' + error.message;
+    }
+}
+
+function renderTeams() {
+    const container = $('teamsList');
+    container.replaceChildren();
+
+    if (!clans.length) {
+        container.textContent = 'На сайте пока нет кланов.';
+        return;
+    }
+
+    const existingByClan = new Map(
+        existingResults.map(result => [result.clan_id, result])
+    );
+
+    clans.forEach(clan => {
+        const existing = existingByClan.get(clan.id);
+
+        const row = document.createElement('div');
+        row.className = 'team-row';
+
+        const name = document.createElement('label');
+        name.className = 'team-name';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'clan-check';
+        checkbox.value = clan.id;
+        checkbox.checked = Boolean(existing);
+
+        const nameText = document.createElement('span');
+        nameText.textContent = clan.name;
+
+        name.append(checkbox, nameText);
+
+        const place = document.createElement('input');
+        place.type = 'number';
+        place.min = '1';
+        place.max = '100';
+        place.step = '1';
+        place.placeholder = 'Место';
+        place.className = 'clan-place';
+        place.value = existing ? existing.place : '';
+
+        const points = document.createElement('input');
+        points.type = 'number';
+        points.min = '0';
+        points.step = '1';
+        points.placeholder = 'Баллы';
+        points.className = 'clan-points';
+        points.value = existing ? existing.points ?? 0 : 0;
+        points.title = 'Количество игровых баллов команды';
+
+        row.append(name, place, points);
+        container.appendChild(row);
+    });
+
+    $('saveBtn').disabled = false;
+
+    if (existingResults.length) {
+        $('saveStatus').textContent =
+            'У этого мероприятия уже есть сохранённые результаты. ' +
+            'Существующие записи отмечены. Повторное сохранение ' +
+            'не добавит дубликаты.';
+    } else {
+        $('saveStatus').textContent = '';
+    }
+}
+
+async function saveResults() {
+    const eventId = $('eventSelect').value;
+    const event = events.find(item => item.id === eventId);
+
+    if (!event) {
+        alert('Сначала выбери мероприятие.');
+        return;
+    }
+
+    const rows = [...document.querySelectorAll('.team-row')];
+    const selected = [];
+
+    for (const row of rows) {
+        const checkbox = row.querySelector('.clan-check');
+
+        if (!checkbox.checked) continue;
+
+        const placeInput = row.querySelector('.clan-place');
+        const pointsInput = row.querySelector('.clan-points');
+
+        const place = Number(placeInput.value);
+        const points = Number(pointsInput.value);
+
+        if (!Number.isInteger(place) || place < 1 || place > 100) {
+            alert('У каждого выбранного клана должно быть указано место от 1 до 100.');
+            placeInput.focus();
+            return;
+        }
+
+        if (!Number.isInteger(points) || points < 0) {
+            alert('Баллы должны быть целым неотрицательным числом.');
+            pointsInput.focus();
+            return;
+        }
+
+        selected.push({
+            event_id: event.id,
+            event_title: event.title,
+            clan_id: checkbox.value,
+            place,
+            points,
+            played_at: event.event_date
+        });
+    }
+
+    if (!selected.length) {
+        alert('Отметь хотя бы один участвовавший клан.');
+        return;
+    }
+
+    const alreadySaved = new Set(
+        existingResults.map(result => result.clan_id)
+    );
+
+    const newRows = selected.filter(
+        row => !alreadySaved.has(row.clan_id)
+    );
+
+    if (newRows.length && !confirm(
+        `Сохранить результаты для ${newRows.length} новых кланов?\n\n` +
+        'Уже сохранённые результаты не будут изменены.'
+    )) return;
+
+    const button = $('saveBtn');
+    button.disabled = true;
+    button.textContent = 'Сохранение...';
+    $('saveStatus').textContent = '';
+
+    let resultsWereSaved = false;
+
+    try {
+        // Сохраняем только новые результаты, не создавая дубликаты.
+        if (newRows.length) {
+            const { error } = await db
+                .from('clan_results')
+                .insert(newRows);
+
+            if (error) throw error;
+            resultsWereSaved = true;
+        }
+
+        // Выдаём награды всем игрокам, состоявшим в клане на дату мероприятия.
+        // Вызов можно безопасно повторять: уже выданные достижения не дублируются.
+        const { data: awardedCount, error: awardError } = await db.rpc(
+            'award_clan_place_achievements',
+            { p_event_id: event.id }
+        );
+
+        if (awardError) {
+            console.error('Результаты сохранены, но награды не выданы:', awardError);
+            await selectEvent();
+            $('saveStatus').textContent =
+                'Результаты сохранены, но не удалось выдать достижения: ' + awardError.message +
+                ' Исправь ошибку и нажми «Сохранить результаты» ещё раз — повторная выдача не создаст дубликаты.';
+            if (resultsWereSaved) alert('Результаты сохранены. Но выдача достижений завершилась ошибкой. Подробности указаны под кнопками.');
+            else alert('Не удалось выдать достижения. Подробности указаны под кнопками.');
+        } else {
+            alert(
+                (resultsWereSaved ? 'Результаты успешно сохранены!\n' : 'Результаты уже были сохранены.\n') +
+                'Новых записей о достижениях выдано: ' + Number(awardedCount || 0)
+            );
+            await selectEvent();
+        }
+
+    } catch (error) {
+        console.error('Ошибка сохранения:', error);
+        $('saveStatus').textContent =
+            (resultsWereSaved ? 'Результаты сохранены, но произошла ошибка: ' : 'Ошибка сохранения: ') + error.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = 'Сохранить результаты';
+    }
+}
+
+$('eventSelect').addEventListener('change', selectEvent);
+$('saveBtn').addEventListener('click', saveResults);
+
+$('reloadBtn').addEventListener('click', async () => {
+    await loadClans();
+
+    if ($('eventSelect').value) {
+        await selectEvent();
+    }
+});
+
+$('logoutBtn').addEventListener('click', async () => {
+    await db.auth.signOut();
+    location.href = 'admin.html';
+});
+
+init();
+</script>
+</body>
+</html>

@@ -21,13 +21,13 @@ console.log("ЗАГРУЖЕН НОВЫЙ SUPABASE.JS");
 const currentPath = window.location.pathname;
 
 const isMainPage =
-    currentPath === "/" ||
-    currentPath.endsWith("/Rock-n-Rolla-/") ||
-    currentPath.endsWith("/Rock-n-Rolla-/index.html");
+    currentPath.endsWith("/index.html") ||
+    currentPath.endsWith("/Rock-n-Rolla/") ||
+    currentPath === "/";
 
 if (isMainPage) {
     const bugReportScript = document.createElement("script");
-    bugReportScript.src = "js/bug-report.js?v=5";
+    bugReportScript.src = "js/bug-report.js?v=3";
     bugReportScript.async = true;
     document.head.appendChild(bugReportScript);
 }
